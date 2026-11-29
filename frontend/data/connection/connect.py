@@ -4,7 +4,7 @@ import time
 
 from ..values import op, set_WS, set_ERR, get_ERR, cnt, get_WS
 from ..core_threads.link_listener import listen, dont_listen
-from .update import update
+from ..messages.update import update
 from ..relay_api.ping import relay_ping
 
 from ..helpers.get_prefix import get_prefix
@@ -49,8 +49,8 @@ def cnn():
         err_pop(e)
 
     set_WS(ws)
-
-    _SEND = request_sender("cnn", {})
+    old='_SEND = request_sender("cnn", {})'
+    _SEND = request_sender('None',"cnn", {})
 
     if not _SEND:
         if not get_ERR():
@@ -70,6 +70,7 @@ def cnn():
     time.sleep(2)
     # send update call to every contact in a list
     for key, cnt_info in cnt.items():
+        print(f'[Connect:73] Sent update to client {key}')
         update(key, None)
 
 

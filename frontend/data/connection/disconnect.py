@@ -11,7 +11,8 @@ def dsc():
     _SENT = False
 
     if _WS:
-        _SENT = request_sender("dsc", {})
+        old='SEND = request_sender("cnn", {})'
+        _SEND = request_sender('None',"cnn", {})
 
         if _SENT:
             dont_listen()
