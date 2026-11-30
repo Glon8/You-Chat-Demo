@@ -32,10 +32,12 @@ def request_sender(rcv, request_type, data):
             "req_type": request_type,
         }
     else:
-        transfer_data = pkg_packer(data)
+        chunk_size = 4096  # < 4KB - 1byte = 8bits = 1 ascii char
+
+        transfer_data = pkg_packer(data, chunk_size)  # < doesn't know which data type it gets!
 
         if request_type == 'msg':
-            pen_pkg = {"tm_stm": transfer_data['metadata']['tm_stm'], "data": data}
+            pen_pkg = {"tm_stm": transfer_data['tm_stm'], "data": data}
 
             add_pending(gnr.get("snd_id"), rcv, pen_pkg)
 
@@ -47,7 +49,12 @@ def request_sender(rcv, request_type, data):
         }
 
     try:
-        ws.send(json.dumps(payload))
+        str_payload = json.dumps(payload)
+
+        if request_type in ("cnn", "dsc") or len(str_payload) <= 4096:
+            ws.send(str_payload)
+        else:
+            err_pop('sending in a few chunks')
     except Exception as e:
         err_pop(f'Request Sender Error: failed to send ({e})')
         return False

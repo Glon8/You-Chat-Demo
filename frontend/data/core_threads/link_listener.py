@@ -6,6 +6,7 @@ from ..values import get_WS, cnt, get_ERR, set_ERR
 # MESSAGES
 from ..messages.update import update
 from ..messages.add_pending import add_pending
+from ..messages.type_chunk import type_chunk
 # HELPERS
 from ..helpers.err_pop import err_pop
 from ..helpers.file_update import file_update
@@ -16,35 +17,6 @@ from ..codec.data_decode import dt_decode
 
 _KILL = threading.Event()
 _OPEN_THREAD = None
-
-
-example = '''
-inner_package/trn_dt = {
-    "metadata": {
-        "tm_stm",       < timestamp: message created
-        "t_chunk",      < total chunks
-        "checksum"      < hashed checksum
-    },
-    "chunks": [
-        {
-            "i_chunk",  < chunks index
-            "data"      < chunks binary data
-        },
-        ...
-    ]
-}
-
-optional data:
-
-data = {
-    'ls_tm_stm',        < timestamp: last seen
-    'dt_snc'            < data to synchronise
-}
-
-OR
-
-data = string
-'''
 
 
 def lnk_lst():
@@ -66,11 +38,20 @@ def lnk_lst():
             # unpack
             req_type = ul.get('req_type')
             in_pkg = ul.get('trn_dt')
-            meta = in_pkg.get('metadata', {})
-            chunks = in_pkg.get('chunks', [])
-            data = dt_decode(chunks[0].get('data'))  # <===== NEW verification required...
+
+
+
+            is_chunk = type_chunk(in_pkg)
+            chunk_ind = in_pkg.get('i_chunk')
+            data = {}
+
+            if not is_chunk or (is_chunk and isinstance(chunk_ind, int) and chunk_ind > 0):
+                data = dt_decode(in_pkg.get('data'))  # <===== NEW verification required...
+
+
+
             # pack pending
-            pen_pkg = {"tm_stm": meta.get('tm_stm'), "data": data}
+            pen_pkg = {"tm_stm": in_pkg.get('tm_stm'), "data": data}
             # get package sender
             snd = ul.get("snd_id")
             # check is it a message call
@@ -86,7 +67,7 @@ def lnk_lst():
                     update(snd, ls_tm_stm)
                 # extract sync_data
                 sync_data = (data or {}).get('dt_snc')
-                # if sync_data IS a list and ISNT empty > pass all the received messages to pending
+                # if sync_data IS a list and ISN'T empty > pass all the received messages to pending
                 if isinstance(sync_data, list) and sync_data:
                     for msg in sync_data:
                         add_pending(msg.get("snd_id"), msg.get("rcv_id"), msg.get('trn_dt'))
