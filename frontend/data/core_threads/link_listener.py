@@ -63,37 +63,28 @@ def lnk_lst():
             unload = json.loads(package)
             # create shorthand
             ul = unload
-
-            req_type = ul.get('req_type')  # <===== NEW
-            in_pkg = ul.get('trn_dt')  # <===== NEW
-            meta = in_pkg.get('metadata', {})  # <===== NEW
-            chunks = in_pkg.get('chunks', [])  # <===== NEW
+            # unpack
+            req_type = ul.get('req_type')
+            in_pkg = ul.get('trn_dt')
+            meta = in_pkg.get('metadata', {})
+            chunks = in_pkg.get('chunks', [])
             data = dt_decode(chunks[0].get('data'))  # <===== NEW verification required...
-            pen_pkg = {"tm_stm": meta.get('tm_stm'), "data": data}  # <===== NEW
-
+            # pack pending
+            pen_pkg = {"tm_stm": meta.get('tm_stm'), "data": data}
             # get package sender
             snd = ul.get("snd_id")
             # check is it a message call
-            old = '''if ul.get("req_type") == 'msg':'''
             if req_type == 'msg':
                 # if a request type is a message, pass to pending
-                old='''add_pending(ul.get("snd_id"), ul.get("rcv_id"), ul.get('trn_dt'))'''
                 add_pending(snd, ul.get("rcv_id"), pen_pkg)
             # check is it an update call
             elif req_type == 'upd':
-                old = '''elif ul.get("req_type") == 'upd':'''
-                # extract data
-                old = '''dt = ul.get('trn_dt')'''
                 # extract timestamp
-                old='''ls_tm_stm = (dt.get('data') or {}).get('ls_tm_stm')'''
-                print(f'[Link Listener:89]\r\n{data}')
-                err_pop('break')
                 ls_tm_stm = (data or {}).get('ls_tm_stm')
                 # if there is a timestamp, send update in return
                 if ls_tm_stm:
                     update(snd, ls_tm_stm)
                 # extract sync_data
-                old='''sync_data = (dt.get('data') or {}).get('dt_snc')'''
                 sync_data = (data or {}).get('dt_snc')
                 # if sync_data IS a list and ISNT empty > pass all the received messages to pending
                 if isinstance(sync_data, list) and sync_data:

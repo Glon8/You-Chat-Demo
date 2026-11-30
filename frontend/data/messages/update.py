@@ -1,7 +1,5 @@
-import time
-
 from ..values import cnt, msg, get_WS, op
-
+# HELPERS
 from ..helpers.err_pop import err_pop
 from ..helpers.request_sender import request_sender
 
@@ -45,11 +43,8 @@ def update(cnt_id, tm_stm):
                     package.append(message)
     # pack the data
     dt = {'ls_tm_stm': ls_tm_stm, 'dt_snc': package}
-    print(f'[Update:48]\r\n{dt}')
-    old='''transfer_data = {"tm_stm": time.time(), "data": dt}
     # try to send through websocket
-    _SENT = request_sender("upd", transfer_data)'''
-    _SENT = request_sender(cnt_id,"upd", dt)
+    _SENT = request_sender(cnt_id, "upd", dt)
 
     if not _SENT:
         # inform

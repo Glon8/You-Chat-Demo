@@ -9,7 +9,6 @@ from ..messages.add_pending import add_pending
 
 
 def request_sender(rcv, request_type, data):
-    old='def request_sender(request_type, data):'
     ws = get_WS()
 
     if ws is None or not ws.connected:
@@ -22,7 +21,6 @@ def request_sender(rcv, request_type, data):
 
     gnr = op.get('gnr', {})
     snd = gnr.get("snd_id")
-    old='rcv=gnr.get("rcv_id")'
 
     if not gnr or not snd or not rcv:
         err_pop(f'Request Sender Error: general data missing')
@@ -37,18 +35,16 @@ def request_sender(rcv, request_type, data):
         transfer_data = pkg_packer(data)
 
         if request_type == 'msg':
-            pen_pkg = {"tm_stm": transfer_data['metadata']['tm_stm'], "data": data}  # <===== NEW
+            pen_pkg = {"tm_stm": transfer_data['metadata']['tm_stm'], "data": data}
 
-            add_pending(gnr.get("snd_id"), rcv, pen_pkg)  # <===== NEW
+            add_pending(gnr.get("snd_id"), rcv, pen_pkg)
 
         payload = {
             "snd_id": snd,
-            "rcv_id": rcv, # <<<<<<<<<<<<<<<<< REQUEST SENDER ISNT USED PROPERLY FOR UPDATE!
+            "rcv_id": rcv,
             "req_type": request_type,
             "trn_dt": transfer_data
         }
-
-        print(f'[Request Sender:50]\r\n{payload}')
 
     try:
         ws.send(json.dumps(payload))

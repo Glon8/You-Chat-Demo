@@ -3,34 +3,6 @@ import time
 from ..codec.data_encode import dt_encode
 from ..codec.bin_hash import bin_hash
 
-example = '''
-package = {
-    "metadata": {
-        "tm_stm",       < timestamp: message created
-        "t_chunk",      < total chunks
-        "checksum"      < hashed checksum
-    },
-    "chunks": [
-        {
-            "i_chunk",  < chunks index
-            "data"      < chunks binary data
-        },
-        ...
-    ]
-}
-
-optional data:
-
-data = {
-    'ls_tm_stm',        < timestamp: last seen
-    'dt_snc'            < data to synchronise
-}
-
-OR
-
-data = string
-'''
-
 
 def pkg_packer(data):
     bin_data = dt_encode(data)

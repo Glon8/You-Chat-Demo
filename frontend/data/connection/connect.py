@@ -49,7 +49,7 @@ def cnn():
         err_pop(e)
 
     set_WS(ws)
-    old='_SEND = request_sender("cnn", {})'
+
     _SEND = request_sender('None',"cnn", {})
 
     if not _SEND:
@@ -70,7 +70,6 @@ def cnn():
     time.sleep(2)
     # send update call to every contact in a list
     for key, cnt_info in cnt.items():
-        print(f'[Connect:73] Sent update to client {key}')
         update(key, None)
 
 
